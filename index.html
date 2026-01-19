@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Offline Mini ChatGPT</title>
+  <title>Ultra‑Modern Offline ChatGPT</title>
 
   <style>
     body {
       margin: 0;
-      background: #f3f4f6;
+      background: #f5f7fa;
       font-family: system-ui, sans-serif;
       display: flex;
       justify-content: center;
@@ -15,20 +15,21 @@
     }
 
     .chat-wrapper {
-      width: 700px;
+      width: 750px;
       max-width: 100%;
-      background: white;
-      border-radius: 12px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.08);
       display: flex;
       flex-direction: column;
       height: 90vh;
       overflow: hidden;
+      position: relative;
     }
 
     .header {
-      padding: 16px;
-      font-size: 18px;
+      padding: 18px;
+      font-size: 20px;
       font-weight: 600;
       border-bottom: 1px solid #e5e7eb;
       background: #ffffff;
@@ -36,14 +37,25 @@
 
     .messages {
       flex: 1;
-      padding: 20px;
+      padding: 24px;
       overflow-y: auto;
+      scroll-behavior: smooth;
     }
 
     .msg {
-      margin-bottom: 18px;
+      margin-bottom: 22px;
       display: flex;
       max-width: 80%;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: fadeInUp 0.35s ease forwards;
+    }
+
+    @keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .msg.user {
@@ -54,83 +66,77 @@
     .msg.user .bubble {
       background: #22c55e;
       color: white;
-      border-radius: 16px 16px 4px 16px;
+      border-radius: 18px 18px 6px 18px;
     }
 
     .msg.bot .bubble {
       background: #ffffff;
       border: 1px solid #e5e7eb;
-      border-radius: 16px 16px 16px 4px;
+      border-radius: 18px 18px 18px 6px;
     }
 
     .bubble {
-      padding: 12px 16px;
-      font-size: 15px;
-      line-height: 1.4;
+      padding: 14px 18px;
+      font-size: 16px;
+      line-height: 1.45;
       max-width: 100%;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
     }
 
-    /* Typing indicator */
-    .typing {
-      display: flex;
-      gap: 6px;
-      padding: 12px 16px;
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      background: #9ca3af;
-      border-radius: 50%;
-      animation: bounce 1.4s infinite;
-    }
-
-    .dot:nth-child(2) {
-      animation-delay: 0.2s;
-    }
-
-    .dot:nth-child(3) {
-      animation-delay: 0.4s;
-    }
-
-    @keyframes bounce {
-      0%, 60%, 100% { transform: translateY(0); }
-      30% { transform: translateY(-6px); }
-    }
-
+    /* Floating input bar */
     .input-area {
-      display: flex;
-      padding: 16px;
-      border-top: 1px solid #e5e7eb;
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
       background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
     }
 
     .input-area input {
       flex: 1;
       padding: 12px;
-      font-size: 15px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
+      font-size: 16px;
+      border: none;
       outline: none;
+      background: transparent;
     }
 
     .input-area button {
-      margin-left: 10px;
       padding: 12px 20px;
       background: #22c55e;
       border: none;
-      border-radius: 8px;
+      border-radius: 10px;
       color: white;
       font-weight: 600;
       cursor: pointer;
+    }
+
+    /* Streaming text caret */
+    .caret {
+      display: inline-block;
+      width: 6px;
+      height: 18px;
+      background: #9ca3af;
+      margin-left: 4px;
+      animation: blink 0.8s infinite;
+    }
+
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      50.01%, 100% { opacity: 0; }
     }
   </style>
 </head>
 
 <body>
   <div class="chat-wrapper">
-    <div class="header">Mini ChatGPT (Offline)</div>
+    <div class="header">Mini ChatGPT (Ultra‑Modern Offline)</div>
 
     <div class="messages" id="messages"></div>
 
@@ -151,41 +157,33 @@
       lastTopic: null
     };
 
-    function addMessage(text, sender) {
+    function addMessage(text, sender, streaming = false) {
       const msg = document.createElement("div");
       msg.className = "msg " + sender;
 
       const bubble = document.createElement("div");
       bubble.className = "bubble";
-      bubble.textContent = text;
 
       msg.appendChild(bubble);
       messagesEl.appendChild(msg);
       messagesEl.scrollTop = messagesEl.scrollHeight;
-    }
 
-    function showTyping() {
-      const wrap = document.createElement("div");
-      wrap.className = "msg bot";
-      wrap.id = "typing";
+      if (!streaming) {
+        bubble.textContent = text;
+        return;
+      }
 
-      const bubble = document.createElement("div");
-      bubble.className = "bubble typing";
-
-      bubble.innerHTML = `
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-      `;
-
-      wrap.appendChild(bubble);
-      messagesEl.appendChild(wrap);
-      messagesEl.scrollTop = messagesEl.scrollHeight;
-    }
-
-    function hideTyping() {
-      const t = document.getElementById("typing");
-      if (t) t.remove();
+      // Streaming text animation
+      let i = 0;
+      function stream() {
+        if (i < text.length) {
+          bubble.textContent = text.slice(0, i + 1);
+          i++;
+          messagesEl.scrollTop = messagesEl.scrollHeight;
+          setTimeout(stream, 18);
+        }
+      }
+      stream();
     }
 
     function detectIntent(text) {
@@ -271,16 +269,14 @@
       input.value = "";
       input.focus();
 
-      showTyping();
+      const reply = generateReply(text);
 
       setTimeout(() => {
-        hideTyping();
-        const reply = generateReply(text);
-        addMessage(reply, "bot");
-      }, 1000);
+        addMessage(reply, "bot", true);
+      }, 400);
     });
 
-    addMessage("Hey, I’m your upgraded offline Mini‑GPT. What’s on your mind", "bot");
+    addMessage("Hey, I’m your ultra‑modern offline Mini‑GPT. What’s on your mind", "bot", true);
   </script>
 </body>
 </html>
